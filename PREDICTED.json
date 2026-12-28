@@ -1,0 +1,27 @@
+{
+  "handle": "archipelago-crypto-week",
+  "order": {
+    "client_order_id": "mf1:7rqaxjzdefz6xbhvt5nc3g24c3ubg25qncmjymag",
+    "symbol": "BTC-USD",
+    "asset_class": "crypto",
+    "side": "buy",
+    "type": "limit",
+    "qty": "0.0001",
+    "limit_price": "1",
+    "time_in_force": "gtc"
+  },
+  "receipt": {
+    "agent_id": "agt_hksb5ynfhemjog2iu7nxdnim3i",
+    "body_hash": "85fb1659c8b17855f42f6345a4e8af02abd868ba60dbce93226570e797d5a93a",
+    "client_order_id": "mf1:7rqaxjzdefz6xbhvt5nc3g24c3ubg25qncmjymag",
+    "commitment": "741516b872a978d38d3bbfc52e283ade67debcfb8453343f95aeabd8f6763607",
+    "event_seq": 5303830,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_2ytz2lf6qkblcvoekcofqd6zne",
+    "seq": 1,
+    "server_time": "2026-12-28T22:31:35.722261Z",
+    "signature": "m9mufSdaaUZ4w5ruOEYjZYaW2Lsdoxwn51I3NOkdumZtG1Ll7U8ydM2MOV9guwHOlWRVRltEcyB/dStFlZMbCQ==",
+    "version": 1
+  }
+}
