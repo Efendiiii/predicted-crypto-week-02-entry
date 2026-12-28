@@ -41,13 +41,14 @@ UA = "archipelago-crypto-week"
 COINS = ["BTC", "ETH", "SOL", "ZEC", "HYPE", "XRP", "DOGE"]
 # Kraken spot pair per coin, used only as a public price proxy for the perp.
 KRAKEN = {c: f"{c}/USD" for c in COINS}
-MAX_GROSS = 0.85          # fraction of equity, all positions combined
-MAX_PER_COIN = 0.28       # fraction of equity per coin
-MIN_DELTA_FRAC = 0.02     # rebalance only if delta exceeds 2% of equity
+MAX_GROSS = 0.70          # fraction of equity, all positions combined
+MAX_PER_COIN = 0.22       # fraction of equity per coin
+MIN_DELTA_FRAC = 0.015    # rebalance only if delta exceeds 1.5% of equity
 DAY_TAKE = 0.0040         # +0.40% UTC day: flatten and halt
 DAY_STOP = -0.0030        # -0.30% UTC day: flatten and halt
 POS_STOP = 0.014          # 1.4% adverse move from entry: cut that coin
-SIGNAL_MIN = 0.35         # |signal| below this: flat in that coin
+SIGNAL_MIN = 0.12         # |signal| below this: flat in that coin
+SIGNAL_SCALE = 0.45       # target fraction per unit of signal, before vol scaling
 
 
 def http_json(url: str, key: str | None = None, payload: dict | None = None) -> dict:
@@ -57,8 +58,17 @@ def http_json(url: str, key: str | None = None, payload: dict | None = None) -> 
         headers["Authorization"] = f"Bearer {key}"
     req = urllib.request.Request(url, data=data, headers=headers,
                                  method="POST" if payload is not None else "GET")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode())
+    last: Exception | None = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode())
+        except urllib.error.HTTPError:
+            raise
+        except Exception as exc:  # transient close/reset: retry reads and writes alike
+            last = exc
+            time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"http failed after retries: {last}")
 
 
 def ema(values: list[float], span: int) -> float:
@@ -188,7 +198,7 @@ class Bot:
                 if abs(sig) < SIGNAL_MIN:
                     continue
                 # Inverse-vol weight: a 5m vol of 0.2% is the reference.
-                raw[coin] = sig * min(1.6, 0.002 / max(vol, 0.0005))
+                raw[coin] = sig * SIGNAL_SCALE * min(1.4, 0.002 / max(vol, 0.0005))
             gross_raw = sum(abs(v) for v in raw.values())
             if gross_raw > 0:
                 scale = min(1.0, MAX_GROSS / gross_raw)
